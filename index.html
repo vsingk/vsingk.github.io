@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Varun Singh — Software Engineer</title>
+  <meta name="description" content="Varun Singh is a software engineer building ML-driven multimodal video-recognition pipelines, vector search systems, and data infrastructure.">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="stylesheet" href="actions.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="hero.js" defer></script>
+  <script src="actions.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="topbar__mark" href="#top" aria-label="Varun Singh, back to top">VS</a>
+      <nav aria-label="Sections">
+        <ol class="topbar__nav">
+          <li><a href="#work">Work</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="masthead wrap" id="top" aria-labelledby="name">
+      <div class="masthead__meta" aria-hidden="true">
+        <span>A field guide to the work of</span>
+        <span>Gainesville, FL</span>
+      </div>
+      <h1 class="masthead__name" id="name">Varun<br>Singh</h1>
+      <div class="masthead__grid">
+        <p class="masthead__role"><span class="label">Role</span>Software Engineer at Vobile</p>
+        <p class="masthead__lede">I build ML-driven systems that recognize media at scale: multimodal video matching, vector search, and the pipelines and tools around them.</p>
+        <p class="masthead__cta">
+          <a class="btn" href="mailto:varunpolk@gmail.com">Email me</a>
+          <a class="btn btn--ghost" href="https://linkedin.com/in/varun-p-singh/" rel="noopener">LinkedIn ↗</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="hero" aria-label="Hero illustration">
+      <figure class="hero__panel wrap">
+        <div class="hero__frame">
+          <canvas id="signal-art" aria-hidden="true"></canvas>
+          <span class="hero__tick hero__tick--tl" aria-hidden="true"></span>
+          <span class="hero__tick hero__tick--br" aria-hidden="true"></span>
+        </div>
+      </figure>
+    </section>
+
+    <section class="stats wrap" aria-label="At a glance">
+      <dl class="stats__grid">
+        <div><dt>Daily matching operations</dt><dd>Millions</dd></div>
+        <div><dt>Title-resolver accuracy</dt><dd>95%</dd></div>
+        <div><dt>Unclaimed videos found</dt><dd>100K+</dd></div>
+        <div><dt>GPU keyframe work cut</dt><dd>Up to 75%</dd></div>
+      </dl>
+    </section>
+
+    <section class="section wrap" id="work" aria-labelledby="work-h">
+      <header class="section__head">
+        <h2 id="work-h">Selected work</h2>
+      </header>
+
+      <ol class="work">
+        <li class="work__item work__item--featured">
+          <div class="work__meta"><span class="label">Independent project · ML infrastructure</span></div>
+          <h3>Self-Hosted AI &amp; Distributed Infrastructure Platform</h3>
+          <p>Built local GPU inference for a supervised coding agent and coordinated four AI agents through Orca. Benchmarks and live coding sessions set the context and memory limits for everyday use.</p>
+          <dl class="work__metrics">
+            <div><dt>AI agents</dt><dd>4</dd></div>
+            <div><dt>Qwen mixture-of-experts model</dt><dd>35B</dd></div>
+            <div><dt>Selected agent context</dt><dd>64K</dd></div>
+            <div><dt>Fast-mode decode at 64K / 2048 MiB (≈18 tok/s in slow mode)</dt><dd>≈62–77 tok/s</dd></div>
+          </dl>
+          <a class="btn" href="homelab.html">Read the homelab case study</a>
+        </li>
+        <li class="work__item work__item--lead">
+          <div class="work__meta"><span class="label">Vobile · Video recognition</span></div>
+          <h3>Second-by-second video matching</h3>
+          <p class="work__outcome">Millions of matching operations per day</p>
+          <p>I built the reference indexing and retrieval pipelines for multimodal video recognition. The indexing pipeline validates source movies and stores embeddings derived from metadata, images, and keyframes. The retrieval pipeline downloads and preprocesses each query video, generates embeddings, and uses vector similarity search in Milvus to match each second to its corresponding segment in the source movie.</p>
+          <ul class="tags" aria-label="Technologies"><li>Milvus</li><li>Kubernetes</li><li>Vector search</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Vobile · Production</span><span>Sep. 2025 – Present</span></div>
+          <h3>Claim Explorer</h3>
+          <p class="work__outcome">100,000+ unclaimed YouTube videos found</p>
+          <p>Built from 0 to 1: a full-stack tool that automates keyword search and claim checks, cutting content tests from hours to minutes.</p>
+          <ul class="tags" aria-label="Technologies"><li>Django</li><li>React</li><li>Conductor</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Vobile · ML</span></div>
+          <h3>Title resolver</h3>
+          <p class="work__outcome">95% accuracy · 85% fewer false matches</p>
+          <p>An ML-based resolver for 200,000 media entities, with precision, recall, and filtering thresholds tuned against labeled production data.</p>
+          <ul class="tags" aria-label="Technologies"><li>Python</li><li>scikit-learn</li><li>Vector search</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Vobile · Efficiency</span></div>
+          <h3>Metadata pre-filter</h3>
+          <p class="work__outcome">Up to 75% less GPU keyframe processing</p>
+          <p>Rejects non-matching candidates before GPU-intensive inference runs (measured in evaluation).</p>
+          <ul class="tags" aria-label="Technologies"><li>Kubernetes</li><li>Milvus</li><li>Vespa</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Project</span><span>Mar. – Jun. 2026</span></div>
+          <h3>Multimodal video generation pipeline</h3>
+          <p class="work__outcome">30-minute manual edit → about 6 seconds</p>
+          <p>Turns raw text into captioned video through speech synthesis, GPU forced alignment for word-level caption timing, and automated composition. Reddit API ingestion with filtering and deduplication into MongoDB/GridFS.</p>
+          <ul class="tags" aria-label="Technologies"><li>PyTorch</li><li>Torchaudio</li><li>MoviePy</li><li>MongoDB</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Project</span><span>Nov. 2024 – Jan. 2025</span></div>
+          <h3>Personal network intrusion detection system</h3>
+          <p class="work__outcome">20+ smart devices monitored · ~10–15 flagged events a week</p>
+          <p>Suricata on a Raspberry Pi 4 flags potentially suspicious traffic. Fluent Bit replaced Logstash in a GeoLite2-enriched pipeline into Dockerized Elasticsearch and Kibana, with dashboards for suspicious IP locations, leading signatures, and trends. Logs go to an iSCSI NAS, and scripted Suricata updates reduce SD-card overhead.</p>
+          <ul class="tags" aria-label="Technologies"><li>Suricata</li><li>Fluent Bit</li><li>Elasticsearch</li><li>Kibana</li><li>Docker</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Project</span><span>Sep. – Nov. 2023</span></div>
+          <h3>Custom ETL jobs for analytics data</h3>
+          <p class="work__outcome">10+ hours → 10 minutes · 40% under budget</p>
+          <p>Client-specific ETL jobs delivered on time with a four-person student team: a PySpark SQL pipeline on AWS Glue and S3 unifying several sources into one Apache Iceberg platform, deployed for fault tolerance.</p>
+          <ul class="tags" aria-label="Technologies"><li>PySpark SQL</li><li>AWS Glue</li><li>S3</li><li>Iceberg</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Project</span><span>May – Jul. 2023</span></div>
+          <h3>Custom language compiler</h3>
+          <p class="work__outcome">26 AST types · 350+ JUnit tests</p>
+          <p>A compiler for a Java-based image-manipulation language: a lexer and parser that translate 26 abstract syntax types into Java.</p>
+          <ul class="tags" aria-label="Technologies"><li>Java</li><li>JUnit</li></ul>
+        </li>
+        <li class="work__item">
+          <div class="work__meta"><span class="label">Project</span><span>Feb. – Jun. 2022</span></div>
+          <h3>Music Maze</h3>
+          <p class="work__outcome">65% lower endpoint latency</p>
+          <p>Music recommendations from the Spotify API, scored with cosine similarity and the Jaccard index. Served as Scrum master for a team of seven students.</p>
+          <ul class="tags" aria-label="Technologies"><li>Python</li><li>Flask</li><li>Spotify API</li><li>Agile</li></ul>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section wrap" id="experience" aria-labelledby="exp-h">
+      <header class="section__head">
+        <h2 id="exp-h">Experience</h2>
+      </header>
+
+      <ol class="timeline">
+        <li class="entry">
+          <p class="entry__date">Sep. 2025 — Present</p>
+          <div class="entry__body">
+            <h3>Software Engineer <span class="entry__org">· Vobile</span></h3>
+            <p class="entry__place">Gainesville, FL</p>
+            <ul class="entry__list">
+              <li>Scaled ML-driven multimodal video-recognition pipelines to <strong>millions</strong> of daily matching operations, fusing metadata, image, and keyframe embeddings through vector-database similarity search on Kubernetes.</li>
+              <li>Developed an ML title resolver for <strong>200,000</strong> media entities: <strong>95%</strong> accuracy, <strong>85%</strong> fewer false matches.</li>
+              <li>Designed a metadata pre-filter that cut unnecessary GPU keyframe processing by up to <strong>75%</strong> in evaluation.</li>
+              <li>Built Claim Explorer from 0 to 1, finding <strong>100,000+</strong> unclaimed YouTube videos in production.</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies"><li>Kubernetes</li><li>Vespa</li><li>Milvus</li><li>Django</li><li>React</li><li>Conductor</li></ul>
+          </div>
+        </li>
+        <li class="entry">
+          <p class="entry__date">May — Aug. 2024</p>
+          <div class="entry__body">
+            <h3>Software Engineer Intern <span class="entry__org">· NewGen Software</span></h3>
+            <p class="entry__place">Tampa, FL</p>
+            <ul class="entry__list">
+              <li>Consolidated <strong>20+</strong> REST APIs into one Python aggregation service, cutting a manual underwriting lookup from <strong>1 hour</strong> to <strong>2 minutes</strong>.</li>
+              <li>Reduced aggregation latency by <strong>65%</strong> with asynchronous orchestration, timeout handling, and optimized response processing.</li>
+              <li>Reached <strong>85%</strong> endpoint test coverage with <strong>200+</strong> automated Postman tests.</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies"><li>Python</li><li>REST</li><li>Postman</li></ul>
+          </div>
+        </li>
+        <li class="entry">
+          <p class="entry__date">Nov. 2023 — Jan. 2024</p>
+          <div class="entry__body">
+            <h3>Research Assistant <span class="entry__org">· UF Machine Learning Lab</span></h3>
+            <p class="entry__place">Gainesville, FL</p>
+            <ul class="entry__list">
+              <li>Built a Python annotation tool with hotkeys and batch review that sped up dataset labeling by <strong>60%</strong>.</li>
+              <li>Trained a perceptron classifier that identified ocean animals from audio spectrogram features with <strong>98%</strong> accuracy.</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies"><li>TensorFlow</li><li>scikit-learn</li></ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section wrap" id="education" aria-labelledby="edu-h">
+      <header class="section__head">
+        <h2 id="edu-h">Education &amp; skills</h2>
+      </header>
+
+      <div class="edu">
+        <div class="edu__card">
+          <p class="label">Aug. 2021 — May 2026</p>
+          <h3>University of Florida</h3>
+          <p>Bachelor of Science in Computer Science</p>
+          <p class="entry__place">Gainesville, FL</p>
+        </div>
+        <dl class="kit" id="skills" aria-label="Technical skills">
+          <div><dt>Languages</dt><dd>Python, Java, C++, SQL, R</dd></div>
+          <div><dt>AI / ML</dt><dd>PyTorch, TensorFlow, scikit-learn, Claude Code, agentic workflows</dd></div>
+          <div><dt>Data &amp; analysis</dt><dd>pandas, NumPy, Matplotlib, Jupyter</dd></div>
+          <div><dt>Data systems</dt><dd>Vespa, Milvus, Zilliz, HBase, Snowflake, DuckDB, Apache Iceberg, MongoDB, S3</dd></div>
+          <div><dt>Frameworks</dt><dd>Django, Flask, React, Celery, JUnit</dd></div>
+          <div><dt>Infrastructure</dt><dd>Kubernetes, Docker, AWS (Glue, S3), PySpark, Conductor, RabbitMQ</dd></div>
+          <div><dt>Tools &amp; practice</dt><dd>Git, Linux, VS Code, Visual Studio, Agile / Scrum</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-h">
+      <div class="wrap contact__inner">
+        <h2 id="contact-h">Let’s talk about systems that see and match.</h2>
+        <p class="contact__lede">The fastest way to reach me is email. I read everything.</p>
+        <div id="gestalt-actions"></div>
+        <p class="contact__links">
+          <a href="mailto:varunpolk@gmail.com">varunpolk@gmail.com</a>
+          <a href="https://linkedin.com/in/varun-p-singh/" rel="noopener">linkedin.com/in/varun-p-singh ↗</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p>© 2026 Varun Singh</p>
+      <nav aria-label="Contact">
+        <ul class="footer__links">
+          <li><a href="mailto:varunpolk@gmail.com">Email</a></li>
+          <li><a href="https://linkedin.com/in/varun-p-singh/" rel="noopener">LinkedIn</a></li>
+          <li><a href="#top">Back to top ↑</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

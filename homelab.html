@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-Hosted AI &amp; Distributed Infrastructure Platform — Varun Singh</title>
+  <meta name="description" content="A homelab case study in local GPU inference, supervised AI agents, and the benchmarks that informed a 64K context limit.">
+  <meta name="theme-color" content="#f4f1ea">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="homelab.css">
+</head>
+<body class="homelab">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="topbar__mark" href="index.html" aria-label="Varun Singh, portfolio home">VS</a>
+      <nav aria-label="Case study">
+        <ol class="topbar__nav">
+          <li><a href="index.html#work">Work</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#benchmarks">Benchmarks</a></li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <header class="masthead case-masthead wrap" id="top">
+      <div class="masthead__meta">
+        <span>Homelab case study</span>
+        <span>Varun Singh</span>
+      </div>
+      <h1 class="masthead__name case-masthead__title">Self-Hosted AI &amp; Distributed Infrastructure Platform</h1>
+      <div class="masthead__grid">
+        <p class="masthead__lede">I built a local GPU inference stack for OpenCode and a human-reviewed workflow for four AI agents. Live coding sessions exposed memory and retrieval problems and drove the choice of a 64K context window.</p>
+      </div>
+    </header>
+
+    <section class="section wrap" id="overview" aria-labelledby="overview-h">
+      <header class="section__head">
+        <h2 id="overview-h">Overview</h2>
+        <p class="section__note">Agent orchestration, local model serving, and validation under desktop workloads.</p>
+      </header>
+      <div class="case-overview">
+        <p class="case-overview__copy">I use OpenCode against a local inference endpoint on a Windows workstation. An always-on Proxmox server runs whole-LAN security monitoring, an isolated agent sandbox, application infrastructure, and storage and backups. Tailscale connects my laptop and phone to both machines.</p>
+        <div>
+          <h3 class="case-subhead">Evidence legend</h3>
+          <dl class="case-evidence">
+            <div><dt><span class="badge badge--benchmarked">Benchmarked</span></dt><dd>Measured in a benchmark report.</dd></div>
+            <div><dt><span class="badge badge--documented">Documented</span></dt><dd>Recorded in the configuration or verification notes.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="metrics-h">
+      <header class="section__head">
+        <h2 id="metrics-h">At a glance</h2>
+      </header>
+      <dl class="case-metrics">
+        <div>
+          <dt><span class="case-metric__value">4</span> AI agents</dt>
+          <dd><span class="badge badge--documented">Documented</span> <span>Orca configuration and verification notes. Claude, Codex, Antigravity, and OpenCode.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">35B</span> mixture-of-experts model</dt>
+          <dd><span class="badge badge--documented">Documented</span> <span>Inference setup record. Qwen3.6 35B-A3B MoE, community build via Ollama, with ≈3B active parameters.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">64K</span> agent context</dt>
+          <dd><span class="badge badge--documented">Documented</span> <span>Nov. 28, 2026 configuration. Selected with a 2048 MiB host prompt-cache cap.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">≈62–77 <span class="case-metric__unit">tok/s</span></span> fast-mode decode at 64K / 2048 MiB</dt>
+          <dd><span class="badge badge--benchmarked">Benchmarked</span> <span>Cache-cap sweep at the selected setting. Long-prompt minimum was 62.41 tok/s and short-prompt median was 76.83 tok/s. A separate slow mode ran at ≈18 tok/s.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">128K</span> max context tested</dt>
+          <dd><span class="badge badge--benchmarked">Benchmarked</span> <span>Passed the synthetic cache-cap sweep at 2048 MiB.</span></dd>
+          <dd><span class="badge badge--documented">Documented</span> <span>Failed real OpenCode validation after losing the task at 124K.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">105</span> measured inference requests</dt>
+          <dd><span class="badge badge--benchmarked">Benchmarked</span> <span>Pre-optimization diagnostic at 32K → 48K → 32K with an uncapped cache. All 15 model loads succeeded, but 64/105 requests ran below 50 tok/s and free RAM fell to ≈2.4 GiB against a 4 GiB target.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">20</span> model loads without CUDA crash recurrence</dt>
+          <dd><span class="badge badge--documented">Documented</span> <span>Warmup verification after <code>CUDA_MODULE_LOADING=EAGER</code>.</span></dd>
+        </div>
+        <div>
+          <dt><span class="case-metric__value">20/20</span> sandbox unit tests passed</dt>
+          <dd><span class="badge badge--documented">Documented</span> <span>Python <code>unittest</code> suite for a delegated OpenCode coding task at 64K/1536 MiB and 64K/1024 MiB.</span></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section wrap" aria-labelledby="pillars-h">
+      <header class="section__head">
+        <h2 id="pillars-h">Platform pillars</h2>
+      </header>
+      <div class="case-pillars">
+        <article>
+          <h3>Agent orchestration</h3>
+          <p class="case-badges"><span class="badge badge--documented">Documented</span></p>
+          <p>I use the Orca multi-agent IDE to dispatch Claude, Codex, Antigravity, and OpenCode into isolated Git worktrees, one branch per task, with human review. Claude, Codex, and Antigravity use official CLIs that call their cloud providers. Independent reruns passed 4/4 and 7/7. A separate 11/11 run included hand checks of CLI output.</p>
+          <p>Orca runs on my laptop and drives the inference workstation through Orca remote over Tailscale. From my Android phone, I supervise Claude, Codex, and Antigravity sessions in Orca’s mobile app.</p>
+        </article>
+        <article>
+          <h3>Local GPU inference</h3>
+          <p class="case-badges"><span class="badge badge--documented">Documented</span></p>
+          <p>Ollama runs Qwen3.6 35B-A3B through its bundled llama.cpp CUDA runner, with Flash Attention, an 8-bit key-value attention cache (<code>q8_0</code>), and checkpoint reuse. OpenCode calls the OpenAI-compatible <code>/v1</code> endpoint. The benchmarks ran on loopback-only servers.</p>
+          <p>Tailscale access rules now control which of my devices can reach the endpoint.</p>
+          <p>I run OpenCode with local models only and auto mode off. Web fetching and session sharing are disabled. OpenCode asks before accessing external directories or running shell commands outside a narrow allowlist.</p>
+          <ul class="case-links" aria-label="Inference documentation">
+            <li><a href="https://docs.ollama.com/">Ollama docs</a></li>
+            <li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp docs</a></li>
+            <li><a href="https://opencode.ai/docs/">OpenCode docs</a></li>
+          </ul>
+        </article>
+        <article>
+          <h3>Always-on virtualization</h3>
+          <p>An always-on Proxmox server keeps 24/7 workloads independent of the inference workstation. I split 10 vCPUs and 32 GB of RAM across four environments and a host reserve.</p>
+          <div class="case-scroll case-table-region" tabindex="0" role="region" aria-label="Scrollable always-on server allocation">
+            <table class="case-table case-table--alloc">
+              <caption>Always-on server allocation</caption>
+              <thead>
+                <tr><th scope="col">Environment</th><th scope="col">vCPUs</th><th scope="col">RAM</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Security monitoring: Suricata, Fluent Bit, Elasticsearch, Kibana</th><td>4</td><td>10 GB</td></tr>
+                <tr><th scope="row">Agent sandbox: isolated execution</th><td>2</td><td>6 GB</td></tr>
+                <tr><th scope="row">Application infrastructure: Docker, K3s</th><td>2</td><td>6 GB</td></tr>
+                <tr><th scope="row">Storage and backups: Samba, Restic</th><td>2</td><td>4 GB</td></tr>
+                <tr><th scope="row">Proxmox host reserve</th><td>—</td><td>6 GB</td></tr>
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">Total</th><td>10</td><td>32 GB</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </article>
+        <article>
+          <h3>Defensive network observability</h3>
+          <p>Suricata watches traffic across the whole LAN. Fluent Bit forwards its events to Elasticsearch, and Kibana displays them. The stack runs in the server’s security-monitoring environment with 4 vCPUs and 10 GB of RAM. Encrypted traffic yields mostly metadata.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="architecture" aria-labelledby="architecture-h">
+      <header class="section__head">
+        <h2 id="architecture-h">Architecture</h2>
+        <p class="section__note">How remote access, agent orchestration, local inference, and the always-on server connect.</p>
+      </header>
+      <figure class="case-figure">
+        <p class="case-scroll-hint case-scroll-hint--diagram">Scroll horizontally to read the diagram. The same connections are listed below.</p>
+        <div class="case-scroll case-diagram" tabindex="0" role="region" aria-label="Scrollable homelab architecture diagram">
+          <svg viewBox="0 0 1120 610" role="img" aria-label="Homelab architecture: a laptop running Orca and an Android phone connect over Tailscale to the inference workstation and an always-on Proxmox server. Orca dispatches Claude, Codex, Antigravity, and OpenCode; OpenCode uses local Ollama and llama.cpp inference on an RTX 5070 Ti. The server runs four environments, and Suricata watches the whole LAN, feeding Fluent Bit, Elasticsearch, and Kibana.">
+            <defs>
+              <marker id="topology-arrow" viewBox="0 0 8 8" refX="7.25" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M1 1l6 3-6 3" fill="none" stroke="currentColor" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+
+            <g class="case-diagram__group" fill="none" stroke="currentColor">
+              <rect x="540" y="20" width="556" height="282"/>
+              <rect x="516" y="470" width="580" height="124"/>
+            </g>
+            <g class="case-diagram__node" fill="none" stroke="currentColor">
+              <rect x="28" y="64" width="170" height="48"/>
+              <rect x="28" y="150" width="170" height="48"/>
+              <rect x="300" y="107" width="140" height="48"/>
+              <rect x="300" y="230" width="140" height="40"/>
+              <rect x="562" y="62" width="250" height="50"/>
+              <rect x="824" y="62" width="250" height="50"/>
+              <rect x="562" y="120" width="250" height="50"/>
+              <rect x="824" y="120" width="250" height="50"/>
+              <rect x="562" y="230" width="100" height="40"/>
+              <rect x="700" y="230" width="110" height="40"/>
+              <rect x="848" y="230" width="120" height="40"/>
+              <rect x="1004" y="230" width="80" height="40"/>
+              <rect x="300" y="300" width="140" height="36"/>
+              <rect x="300" y="352" width="140" height="30"/>
+              <rect x="300" y="392" width="140" height="30"/>
+              <rect x="300" y="432" width="140" height="30"/>
+              <rect x="540" y="508" width="103" height="50"/>
+              <rect x="665" y="508" width="104" height="50"/>
+              <rect x="793" y="508" width="109" height="50"/>
+              <rect x="926" y="508" width="146" height="50"/>
+            </g>
+            <g class="case-diagram__edge" fill="none" stroke="currentColor" marker-end="url(#topology-arrow)">
+              <path d="M198 88H249V122H300" marker-start="url(#topology-arrow)"/>
+              <path d="M198 174H249V140H300" marker-start="url(#topology-arrow)"/>
+              <path d="M440 131H540" marker-start="url(#topology-arrow)"/>
+              <path d="M440 145H486V500H516" marker-start="url(#topology-arrow)"/>
+              <path d="M440 250H562"/>
+              <path d="M662 250H700"/>
+              <path d="M810 250H848"/>
+              <path d="M968 250H1004"/>
+              <path d="M113 198V533" marker-end="none"/>
+              <path d="M113 367H300"/>
+              <path d="M113 407H300"/>
+              <path d="M113 447H300"/>
+              <path d="M113 533H540"/>
+              <path d="M456 318V447M440 367H456M440 407H456M440 447H456" marker-end="none"/>
+              <path d="M456 318H440"/>
+              <path d="M643 533H665"/>
+              <path d="M769 533H793"/>
+              <path d="M902 533H926"/>
+            </g>
+
+            <g fill="currentColor">
+              <g class="case-diagram__heading">
+                <text x="28" y="44">REMOTE ACCESS</text>
+                <text x="562" y="46">ALWAYS-ON SERVER · PROXMOX</text>
+                <text x="562" y="218">SECURITY MONITORING · WHOLE LAN</text>
+                <text x="124" y="330">ORCA DISPATCH</text>
+                <text x="540" y="492">INFERENCE WORKSTATION · LOCAL PATH</text>
+              </g>
+              <g class="case-diagram__name" text-anchor="middle">
+                <text x="113" y="86">Android phone</text>
+                <text x="113" y="102" class="case-diagram__label">Orca mobile app</text>
+                <text x="113" y="172">Laptop</text>
+                <text x="113" y="188" class="case-diagram__label">Orca coordinator</text>
+                <text x="370" y="129">Tailscale</text>
+                <text x="370" y="145" class="case-diagram__label">access rules</text>
+                <text x="370" y="255">Home LAN</text>
+                <text x="687" y="84">Security monitoring</text>
+                <text x="687" y="102" class="case-diagram__label">4 vCPU · 10 GB</text>
+                <text x="949" y="84">Agent sandbox</text>
+                <text x="949" y="102" class="case-diagram__label">2 vCPU · 6 GB</text>
+                <text x="687" y="142">Docker · K3s</text>
+                <text x="687" y="160" class="case-diagram__label">2 vCPU · 6 GB</text>
+                <text x="949" y="142">Samba · Restic</text>
+                <text x="949" y="160" class="case-diagram__label">2 vCPU · 4 GB</text>
+                <text x="612" y="255">Suricata</text>
+                <text x="755" y="255">Fluent Bit</text>
+                <text x="908" y="255">Elasticsearch</text>
+                <text x="1044" y="255">Kibana</text>
+                <text x="370" y="316">Provider APIs</text>
+                <text x="370" y="330" class="case-diagram__label">Official cloud CLIs</text>
+                <text x="370" y="372">Claude</text>
+                <text x="370" y="412">Codex</text>
+                <text x="370" y="452">Antigravity</text>
+                <text x="591.5" y="538">OpenCode</text>
+                <text x="717" y="528">Ollama /v1</text>
+                <text x="717" y="546" class="case-diagram__label">OpenAI API</text>
+                <text x="847.5" y="528">llama.cpp</text>
+                <text x="847.5" y="546" class="case-diagram__label">CUDA runner</text>
+                <text x="999" y="528">RTX 5070 Ti</text>
+                <text x="999" y="546" class="case-diagram__label">+ CPU/RAM offload</text>
+              </g>
+              <g class="case-diagram__label">
+                <text x="206" y="80">Orca app</text>
+                <text x="206" y="192">Orca remote</text>
+                <text x="452" y="123">management</text>
+                <text x="494" y="242">mirrored</text>
+                <text x="562" y="192">Host reserve 6 GB · 10 vCPU / 32 GB allocated</text>
+                <text x="681" y="290" text-anchor="middle">events</text>
+                <text x="829" y="290" text-anchor="middle">forward</text>
+                <text x="986" y="290" text-anchor="middle">index</text>
+                <text x="478" y="482" text-anchor="end">Orca remote</text>
+                <text x="478" y="496" text-anchor="end">tailnet /v1 access</text>
+                <text x="124" y="360">dispatch</text>
+                <text x="124" y="400">dispatch</text>
+                <text x="124" y="440">dispatch</text>
+                <text x="124" y="526">dispatch to OpenCode</text>
+                <text x="654" y="580" text-anchor="middle">API call</text>
+                <text x="781" y="580" text-anchor="middle">runner</text>
+                <text x="914" y="580" text-anchor="middle">offload</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <figcaption>Laptop and phone reach the inference workstation and the always-on server over Tailscale. Orca dispatches four agents, and Suricata watches the whole LAN.</figcaption>
+      </figure>
+
+      <h3 class="case-subhead case-topology-h">Connections</h3>
+      <ol class="case-topology">
+        <li>Orca dispatches to Claude, Codex, Antigravity, and OpenCode. Claude, Codex, and Antigravity use official CLIs to call their cloud provider APIs.</li>
+        <li>On the inference workstation, OpenCode calls Ollama’s OpenAI-compatible <code>/v1</code> endpoint. Ollama invokes the bundled llama.cpp CUDA runner, which uses the RTX 5070 Ti with CPU/RAM offload.</li>
+        <li>Orca runs on the laptop, which drives the inference workstation through Orca remote over Tailscale. The Android phone supervises Claude, Codex, and Antigravity sessions in Orca’s mobile app.</li>
+        <li>Tailscale access rules control which devices reach the inference workstation, including its <code>/v1</code> endpoint, and the always-on server. The benchmarks ran on loopback-only servers.</li>
+        <li>The always-on Proxmox server runs four environments: security monitoring, an isolated agent sandbox, Docker and K3s application infrastructure, and Samba and Restic storage and backups. Suricata watches the whole LAN and sends events through Fluent Bit → Elasticsearch → Kibana.</li>
+      </ol>
+    </section>
+
+    <section class="section wrap" id="benchmarks" aria-labelledby="benchmarks-h">
+      <header class="section__head">
+        <h2 id="benchmarks-h">Benchmarks</h2>
+        <p class="section__note">A quiet-machine sweep measured the cache limits. OpenCode validation tested them with the usual desktop apps running.</p>
+      </header>
+
+      <div class="case-bench-intro">
+        <div class="case-bench-intro__copy">
+          <h3 class="case-subhead">Cache-cap sweep</h3>
+          <p>Each configuration used two model loads on fresh temporary loopback servers, raw prompts, and a quiet machine. The runs had a 2 GiB free-RAM safety stop and a rollback runbook. Metrics include time to first token (TTFT), free system RAM, retrieval of planted facts (needles), and exact tool calls.</p>
+          <p class="case-source">From the seven-configuration synthetic sweep in the <cite>Cache RAM benchmark report</cite>.</p>
+        </div>
+        <figure class="case-figure case-chart">
+          <svg viewBox="0 0 460 246" role="img" aria-label="Long-prompt decode at the 2048 MiB cache cap: 67.79 tokens per second at 48K, 63.79 at 64K, 56.77 at 96K, and 52.86 at 128K.">
+              <g class="case-chart__grid" fill="none" stroke="currentColor">
+                <path d="M58 53H425M58 84.25H425M58 115.5H425M58 146.75H425"/>
+              </g>
+              <path class="case-chart__axes" d="M58 53V178H425" fill="none" stroke="currentColor"/>
+              <g class="case-chart__axis-labels" fill="currentColor">
+                <text x="58" y="27">Long-prompt decode (tok/s)</text>
+                <g text-anchor="end">
+                  <text x="48" y="57">70</text>
+                  <text x="48" y="88.25">65</text>
+                  <text x="48" y="119.5">60</text>
+                  <text x="48" y="150.75">55</text>
+                  <text x="48" y="182">50</text>
+                </g>
+                <g text-anchor="middle">
+                  <text x="82" y="205">48K</text>
+                  <text x="147" y="205">64K</text>
+                  <text x="277" y="205">96K</text>
+                  <text x="407" y="205">128K</text>
+                  <text x="241.5" y="234">Context size (tokens)</text>
+                </g>
+              </g>
+              <g class="case-chart__series" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polyline points="82,66.81 147,91.81 277,135.69 407,160.13"/>
+                <circle cx="82" cy="66.81" r="3.5"/><circle cx="147" cy="91.81" r="3.5"/>
+                <circle cx="277" cy="135.69" r="3.5"/><circle cx="407" cy="160.13" r="3.5"/>
+              </g>
+              <g class="case-chart__values" fill="currentColor" text-anchor="middle">
+                <text x="94" y="52">67.79</text>
+                <text x="147" y="81">63.79</text>
+                <text x="277" y="125">56.77</text>
+                <text x="407" y="149">52.86</text>
+              </g>
+          </svg>
+          <figcaption>Long-prompt decode by context size at the 2048 MiB cap. The y-axis starts at 50 tok/s. Source values are in the sweep table below.</figcaption>
+        </figure>
+      </div>
+
+      <p class="case-source case-table-explainer" id="sweep-reuse-note">After-B reuse TTFT is the time to first token when the long prompt resumes after an unrelated short request.</p>
+      <p class="case-scroll-hint case-scroll-hint--sweep">Scroll horizontally to see all benchmark columns.</p>
+      <div class="case-scroll case-table-region" tabindex="0" role="region" aria-label="Scrollable cache-cap sweep results">
+        <table class="case-table case-table--sweep" aria-describedby="sweep-reuse-note">
+          <caption>Cache-cap sweep results <span class="badge badge--benchmarked">Benchmarked</span></caption>
+          <thead>
+            <tr>
+              <th scope="col">Cap (MiB)</th><th scope="col">Context (tokens)</th><th scope="col">Short decode (tok/s)</th><th scope="col">Long decode (tok/s)</th><th scope="col">Long prompt eval (tok/s)</th><th scope="col">Cold TTFT (s)</th><th scope="col">Cache-hit TTFT (s)</th><th scope="col">After-B reuse TTFT (s)</th><th scope="col">Min free RAM (MiB)</th><th scope="col">Needles</th><th scope="col">Exact tool calls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1024</th><td>48K</td><td>76.08</td><td>67.29</td><td>2049</td><td>20.57</td><td>0.174</td><td>0.632</td><td>6516</td><td>12/12</td><td>4/5</td></tr>
+            <tr><th scope="row">1024</th><td>64K</td><td>76.99</td><td>63.90</td><td>1962</td><td>28.60</td><td>0.184</td><td>0.701</td><td>6275</td><td>12/12</td><td>4/5</td></tr>
+            <tr><th scope="row">1024</th><td>96K</td><td>73.77</td><td>58.02</td><td>1835</td><td>45.71</td><td>0.244</td><td>45.728 (miss)<sup><a href="#sweep-note-1" aria-label="Cache-cap sweep note 1">1</a></sup></td><td>6926</td><td>12/12</td><td>4/5</td></tr>
+            <tr><th scope="row">2048</th><td>48K</td><td>78.06</td><td>67.79</td><td>2056</td><td>20.54</td><td>0.161</td><td>0.630</td><td>6058</td><td>12/12</td><td>4/5</td></tr>
+            <tr><th scope="row">2048</th><td>64K</td><td>76.83</td><td>63.79</td><td>1964</td><td>28.61</td><td>0.191</td><td>0.722</td><td>5593</td><td>12/12</td><td>4/5</td></tr>
+            <tr><th scope="row">2048</th><td>96K</td><td>73.75</td><td>56.77</td><td>874<sup><a href="#sweep-note-2" aria-label="Cache-cap sweep note 2">2</a></sup></td><td>95.91</td><td>0.257</td><td>1.171</td><td>5934</td><td>12/12</td><td>4/5</td></tr>
+            <tr><th scope="row">2048</th><td>128K</td><td>73.22</td><td>52.86</td><td>1714</td><td>65.49</td><td>0.289</td><td>0.965</td><td>4936</td><td>12/12</td><td>4/5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol class="case-table-notes">
+        <li id="sweep-note-1">Cache skips occurred because the 1,054 MiB prompt state exceeded the cap.</li>
+        <li id="sweep-note-2">Falling back from CUDA-pinned memory to pageable host RAM slowed long-prompt evaluation.</li>
+      </ol>
+      <p class="case-source case-tool-note">Each configuration chose the right tool or no-tool action in 5/5 cases and produced valid JSON in all 4/4 tool-call cases. Exact calls scored 4/5 because the same argument-prefix quirk occurred in every configuration.</p>
+
+      <div class="case-real-use">
+        <h3 class="case-subhead">OpenCode validation</h3>
+        <p>Real coding sessions ran with the usual desktop apps open and roughly 3–4 GB of background RAM use. The selected 64K / 2048 MiB run kept a long session in cache and reached 4.0 GB free RAM at its brief low point.</p>
+        <p class="case-source">From the real-use validation in the <cite>Local inference and OpenCode verification notes</cite>.</p>
+      </div>
+      <p class="case-scroll-hint case-scroll-hint--validation">Scroll horizontally to see all validation columns.</p>
+      <div class="case-scroll case-table-region" tabindex="0" role="region" aria-label="Scrollable real-use OpenCode validation results">
+        <table class="case-table case-table--validation">
+          <caption>Real-use OpenCode validation results <span class="badge badge--documented">Documented</span></caption>
+          <thead>
+            <tr><th scope="col">Context (tokens) / cap (MiB)</th><th scope="col">Peak prompt (tokens)</th><th scope="col">Min free RAM (GB)</th><th scope="col">Recall and tests</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">128K / 2048</th><td>124K</td><td>3.0</td><td>Lost task at 124K</td><td><strong>Fail.</strong> Unpinned fallback. The cold 124K prompt took 149 s.</td></tr>
+            <tr><th scope="row">96K / 2048</th><td>89K</td><td>2.8</td><td>4/4</td><td><strong>Fail.</strong> Low free RAM and a 21 s paging burst.</td></tr>
+            <tr class="case-table__selected"><th scope="row">64K / 2048</th><td>57K</td><td>4.0 (brief)</td><td>3/3</td><td><strong>Selected.</strong> ≈64 tok/s at 55K.</td></tr>
+            <tr><th scope="row">64K / 1536</th><td>57K</td><td>5.0</td><td>3/3 recall, 20/20 sandbox unit tests</td><td><strong>Pass.</strong> The cache skipped the long session.</td></tr>
+            <tr><th scope="row">64K / 1024</th><td>57K</td><td>5.6</td><td>3/3 recall, 20/20 sandbox unit tests</td><td><strong>Pass.</strong> The cache skipped the long session.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section wrap" id="decisions" aria-labelledby="decisions-h">
+      <header class="section__head">
+        <h2 id="decisions-h">Engineering decisions</h2>
+      </header>
+      <div class="case-decisions">
+        <article>
+          <h3>Fit the model across GPU and host memory</h3>
+          <p>The Windows 11 workstation has a 16 GB RTX 5070 Ti, a Ryzen 9800-series CPU, and 32 GB of DDR5. The roughly 23 GB model needs CPU/RAM offload, with about 10 GB of weights in pinned host memory. The CPU/GPU split was about 41–43% / 57–59% across tested contexts and 43% / 57% at 64K. The MoE activates about 3B of its 35B parameters per token, letting fast-mode decode exceed 60 tok/s with offload.</p>
+          <p>Flash Attention enables the <code>q8_0</code> KV cache, which used about 0.9 GB less RAM than <code>f16</code> at 32K while matching its speed and quality in validation. I passed on <code>q4_0</code> because of the risk to tool-call JSON.</p>
+        </article>
+        <article>
+          <h3>Account for two decode modes</h3>
+          <p>Decode clustered around 72 and 18 tok/s. Fast decode across the cache-cap sweep spanned 52–78 tok/s. With almost no VRAM headroom, the slow mode correlated with a Windows Display Driver Model (WDDM) residency shift of about 64 MiB from dedicated to shared GPU memory. A later fresh-server test saw the same shift while decode stayed fast across 24 cold loads at 48K. The trigger remains unresolved, and restarting the runner is an unproven remedy.</p>
+        </article>
+        <article>
+          <h3>Cap the prompt cache at 2048 MiB</h3>
+          <p>With six cached prompts and the default 8 GiB limit, the host prompt cache grew to 3.2 GB at 48K, 4.0 GB at 64K, and 5.4 GB at 96K. Minimum free RAM fell to 4,025 MiB, 3,288 MiB, and 1,724 MiB, respectively. The 96K run hit the safety stop. OpenCode sessions consumed 2–3× the cache space of raw prompts because each agent turn added a roughly 63 MiB checkpoint. <code>LLAMA_ARG_CACHE_RAM=2048</code> was the smallest tested cap that retained a full long session, with room for one such session.</p>
+          <p>At 64K / 2048 MiB, the sweep measured 28.61 s cold to first token and about 0.19 s on a cache hit, with suffix reuse measured at 0.58–0.72 s. In OpenCode, after the first 12,884-token agent prompt, later turns restored a checkpoint and processed 100–500 new tokens.</p>
+        </article>
+        <article>
+          <h3>Choose 64K after live sessions</h3>
+          <p>96K and 128K passed the synthetic checks at 2048 MiB and failed in live OpenCode use. Five differences drove the choice of 64K.</p>
+          <ol class="case-reasons">
+            <li>Background apps reduced minimum free RAM by roughly 2 GB.</li>
+            <li>Agent checkpoints increased prompt-cache entry size.</li>
+            <li>Unpinned-memory fallback roughly halved prompt evaluation speed.</li>
+            <li>Retrieval degraded near the context limit. OpenCode lost the task at 124K.</li>
+            <li>Cold prompts took 1.5–2.5 minutes.</li>
+          </ol>
+          <p>The operating rule was to aim for 4 GiB free RAM, stop at 2 GiB, and avoid sustained paging. The local model occasionally needed a nudge to invoke a tool.</p>
+        </article>
+        <article>
+          <h3>Verify the CUDA warmup change</h3>
+          <p>Four benchmark loads hit a CUDA warmup crash with a shared-object initialization error. After setting <code>CUDA_MODULE_LOADING=EAGER</code>, the crash did not recur across 20 loads. GPU detection at startup took about 95 s, up from about 5 s. The cause remains unconfirmed.</p>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p>© 2026 Varun Singh</p>
+      <nav aria-label="Portfolio">
+        <ul class="footer__links">
+          <li><a href="index.html#work">Back to selected work</a></li>
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
