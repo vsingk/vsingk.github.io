@@ -44,7 +44,7 @@
         <p class="section__note">Agent orchestration, local model serving, and validation under desktop workloads.</p>
       </header>
       <div class="case-overview">
-        <p class="case-overview__copy">I use OpenCode against a local inference endpoint on a Windows workstation. An always-on Proxmox server runs whole-LAN security monitoring, an isolated agent sandbox, application infrastructure, and storage and backups. Tailscale connects my laptop and phone to both machines.</p>
+        <p class="case-overview__copy">I use OpenCode against a local inference endpoint on a Windows workstation. An always-on Proxmox server runs whole-LAN security monitoring, an isolated sandbox for my cloud coding agents, application infrastructure, and storage and backups. Tailscale connects my laptop and phone to both machines.</p>
         <div>
           <h3 class="case-subhead">Evidence legend</h3>
           <dl class="case-evidence">
@@ -104,8 +104,9 @@
         <article>
           <h3>Agent orchestration</h3>
           <p class="case-badges"><span class="badge badge--documented">Documented</span></p>
-          <p>I use the Orca multi-agent IDE to dispatch Claude, Codex, Antigravity, and OpenCode into isolated Git worktrees, one branch per task, with human review. Claude, Codex, and Antigravity use official CLIs that call their cloud providers. Independent reruns passed 4/4 and 7/7. A separate 11/11 run included hand checks of CLI output.</p>
-          <p>Orca runs on my laptop and drives the inference workstation through Orca remote over Tailscale. From my Android phone, I supervise Claude, Codex, and Antigravity sessions in Orca’s mobile app.</p>
+          <p>I use the Orca multi-agent IDE to dispatch Claude, Codex, Antigravity, and OpenCode into isolated Git worktrees, one branch per task, with human review. Claude, Codex, and Antigravity run inside the always-on server’s agent sandbox and use official CLIs that call their cloud providers. OpenCode runs on the inference workstation, next to its local model. Independent reruns passed 4/4 and 7/7. A separate 11/11 run included hand checks of CLI output.</p>
+          <p>An agent’s tools and shell commands run wherever the agent itself runs, so the sandbox is where the three cloud agents execute, not just a VM beside them. OpenCode’s shell access on the workstation is limited by its own permission rules, described under Local GPU inference.</p>
+          <p>Orca runs on my laptop. It dispatches into the sandbox and drives the inference workstation through Orca remote over Tailscale. From my Android phone, I supervise Claude, Codex, and Antigravity sessions in Orca’s mobile app.</p>
         </article>
         <article>
           <h3>Local GPU inference</h3>
@@ -130,7 +131,7 @@
               </thead>
               <tbody>
                 <tr><th scope="row">Security monitoring: Suricata, Fluent Bit, Elasticsearch, Kibana</th><td>4</td><td>10 GB</td></tr>
-                <tr><th scope="row">Agent sandbox: isolated execution</th><td>2</td><td>6 GB</td></tr>
+                <tr><th scope="row">Agent sandbox: Claude, Codex, Antigravity</th><td>2</td><td>6 GB</td></tr>
                 <tr><th scope="row">Application infrastructure: Docker, K3s</th><td>2</td><td>6 GB</td></tr>
                 <tr><th scope="row">Storage and backups: Samba, Restic</th><td>2</td><td>4 GB</td></tr>
                 <tr><th scope="row">Proxmox host reserve</th><td>—</td><td>6 GB</td></tr>
@@ -156,7 +157,7 @@
       <figure class="case-figure">
         <p class="case-scroll-hint case-scroll-hint--diagram">Scroll horizontally to read the diagram. The same connections are listed below.</p>
         <div class="case-scroll case-diagram" tabindex="0" role="region" aria-label="Scrollable homelab architecture diagram">
-          <svg viewBox="0 0 1120 610" role="img" aria-label="Homelab architecture: a laptop running Orca and an Android phone connect over Tailscale to the inference workstation and an always-on Proxmox server. Orca dispatches Claude, Codex, Antigravity, and OpenCode; OpenCode uses local Ollama and llama.cpp inference on an RTX 5070 Ti. The server runs four environments, and Suricata watches the whole LAN, feeding Fluent Bit, Elasticsearch, and Kibana.">
+          <svg viewBox="0 0 1120 520" role="img" aria-label="Homelab architecture: an Android phone and a laptop running Orca connect over Tailscale to an always-on Proxmox server and an inference workstation. Orca dispatches Claude, Codex, and Antigravity into the server's isolated agent sandbox, where their tools run and from which they call their cloud provider APIs. Through Orca remote, OpenCode runs on the inference workstation and calls local Ollama and llama.cpp inference on an RTX 5070 Ti. The server also runs Docker and K3s, Samba and Restic, and security monitoring, where Suricata watches mirrored whole-LAN traffic and feeds Fluent Bit, Elasticsearch, and Kibana.">
             <defs>
               <marker id="topology-arrow" viewBox="0 0 8 8" refX="7.25" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M1 1l6 3-6 3" fill="none" stroke="currentColor" stroke-linejoin="round"/>
@@ -164,59 +165,54 @@
             </defs>
 
             <g class="case-diagram__group" fill="none" stroke="currentColor">
-              <rect x="540" y="20" width="556" height="282"/>
-              <rect x="516" y="470" width="580" height="124"/>
+              <rect x="540" y="20" width="556" height="336"/>
+              <rect x="562" y="62" width="512" height="100"/>
+              <rect x="516" y="380" width="580" height="122"/>
             </g>
             <g class="case-diagram__node" fill="none" stroke="currentColor">
               <rect x="28" y="64" width="170" height="48"/>
               <rect x="28" y="150" width="170" height="48"/>
               <rect x="300" y="107" width="140" height="48"/>
-              <rect x="300" y="230" width="140" height="40"/>
-              <rect x="562" y="62" width="250" height="50"/>
-              <rect x="824" y="62" width="250" height="50"/>
-              <rect x="562" y="120" width="250" height="50"/>
-              <rect x="824" y="120" width="250" height="50"/>
-              <rect x="562" y="230" width="100" height="40"/>
-              <rect x="700" y="230" width="110" height="40"/>
-              <rect x="848" y="230" width="120" height="40"/>
-              <rect x="1004" y="230" width="80" height="40"/>
-              <rect x="300" y="300" width="140" height="36"/>
-              <rect x="300" y="352" width="140" height="30"/>
-              <rect x="300" y="392" width="140" height="30"/>
-              <rect x="300" y="432" width="140" height="30"/>
-              <rect x="540" y="508" width="103" height="50"/>
-              <rect x="665" y="508" width="104" height="50"/>
-              <rect x="793" y="508" width="109" height="50"/>
-              <rect x="926" y="508" width="146" height="50"/>
+              <rect x="300" y="20" width="140" height="44"/>
+              <rect x="300" y="282" width="140" height="40"/>
+              <rect x="578" y="112" width="150" height="38"/>
+              <rect x="746" y="112" width="150" height="38"/>
+              <rect x="914" y="112" width="144" height="38"/>
+              <rect x="562" y="176" width="250" height="50"/>
+              <rect x="824" y="176" width="250" height="50"/>
+              <rect x="562" y="282" width="100" height="40"/>
+              <rect x="700" y="282" width="110" height="40"/>
+              <rect x="848" y="282" width="120" height="40"/>
+              <rect x="1004" y="282" width="80" height="40"/>
+              <rect x="540" y="418" width="103" height="50"/>
+              <rect x="665" y="418" width="104" height="50"/>
+              <rect x="793" y="418" width="109" height="50"/>
+              <rect x="926" y="418" width="146" height="50"/>
             </g>
             <g class="case-diagram__edge" fill="none" stroke="currentColor" marker-end="url(#topology-arrow)">
               <path d="M198 88H249V122H300" marker-start="url(#topology-arrow)"/>
               <path d="M198 174H249V140H300" marker-start="url(#topology-arrow)"/>
-              <path d="M440 131H540" marker-start="url(#topology-arrow)"/>
-              <path d="M440 145H486V500H516" marker-start="url(#topology-arrow)"/>
-              <path d="M440 250H562"/>
-              <path d="M662 250H700"/>
-              <path d="M810 250H848"/>
-              <path d="M968 250H1004"/>
-              <path d="M113 198V533" marker-end="none"/>
-              <path d="M113 367H300"/>
-              <path d="M113 407H300"/>
-              <path d="M113 447H300"/>
-              <path d="M113 533H540"/>
-              <path d="M456 318V447M440 367H456M440 407H456M440 447H456" marker-end="none"/>
-              <path d="M456 318H440"/>
-              <path d="M643 533H665"/>
-              <path d="M769 533H793"/>
-              <path d="M902 533H926"/>
+              <path d="M440 131H562"/>
+              <path d="M562 80H510V42H440"/>
+              <path d="M440 145H486V443H540"/>
+              <path d="M440 302H562"/>
+              <path d="M662 302H700"/>
+              <path d="M810 302H848"/>
+              <path d="M968 302H1004"/>
+              <path d="M643 443H665"/>
+              <path d="M769 443H793"/>
+              <path d="M902 443H926"/>
             </g>
 
             <g fill="currentColor">
               <g class="case-diagram__heading">
                 <text x="28" y="44">REMOTE ACCESS</text>
                 <text x="562" y="46">ALWAYS-ON SERVER · PROXMOX</text>
-                <text x="562" y="218">SECURITY MONITORING · WHOLE LAN</text>
-                <text x="124" y="330">ORCA DISPATCH</text>
-                <text x="540" y="492">INFERENCE WORKSTATION · LOCAL PATH</text>
+                <text x="562" y="270">SECURITY MONITORING · 4 vCPU · 10 GB · WHOLE LAN</text>
+                <text x="540" y="402">INFERENCE WORKSTATION · LOCAL PATH</text>
+              </g>
+              <g class="case-diagram__name">
+                <text x="578" y="84">Agent sandbox</text>
               </g>
               <g class="case-diagram__name" text-anchor="middle">
                 <text x="113" y="86">Android phone</text>
@@ -225,64 +221,59 @@
                 <text x="113" y="188" class="case-diagram__label">Orca coordinator</text>
                 <text x="370" y="129">Tailscale</text>
                 <text x="370" y="145" class="case-diagram__label">access rules</text>
-                <text x="370" y="255">Home LAN</text>
-                <text x="687" y="84">Security monitoring</text>
-                <text x="687" y="102" class="case-diagram__label">4 vCPU · 10 GB</text>
-                <text x="949" y="84">Agent sandbox</text>
-                <text x="949" y="102" class="case-diagram__label">2 vCPU · 6 GB</text>
-                <text x="687" y="142">Docker · K3s</text>
-                <text x="687" y="160" class="case-diagram__label">2 vCPU · 6 GB</text>
-                <text x="949" y="142">Samba · Restic</text>
-                <text x="949" y="160" class="case-diagram__label">2 vCPU · 4 GB</text>
-                <text x="612" y="255">Suricata</text>
-                <text x="755" y="255">Fluent Bit</text>
-                <text x="908" y="255">Elasticsearch</text>
-                <text x="1044" y="255">Kibana</text>
-                <text x="370" y="316">Provider APIs</text>
-                <text x="370" y="330" class="case-diagram__label">Official cloud CLIs</text>
-                <text x="370" y="372">Claude</text>
-                <text x="370" y="412">Codex</text>
-                <text x="370" y="452">Antigravity</text>
-                <text x="591.5" y="538">OpenCode</text>
-                <text x="717" y="528">Ollama /v1</text>
-                <text x="717" y="546" class="case-diagram__label">OpenAI API</text>
-                <text x="847.5" y="528">llama.cpp</text>
-                <text x="847.5" y="546" class="case-diagram__label">CUDA runner</text>
-                <text x="999" y="528">RTX 5070 Ti</text>
-                <text x="999" y="546" class="case-diagram__label">+ CPU/RAM offload</text>
+                <text x="370" y="40">Provider APIs</text>
+                <text x="370" y="56" class="case-diagram__label">cloud models</text>
+                <text x="370" y="307">Home LAN</text>
+                <text x="653" y="136">Claude</text>
+                <text x="821" y="136">Codex</text>
+                <text x="986" y="136">Antigravity</text>
+                <text x="687" y="198">Docker · K3s</text>
+                <text x="687" y="216" class="case-diagram__label">2 vCPU · 6 GB</text>
+                <text x="949" y="198">Samba · Restic</text>
+                <text x="949" y="216" class="case-diagram__label">2 vCPU · 4 GB</text>
+                <text x="612" y="307">Suricata</text>
+                <text x="755" y="307">Fluent Bit</text>
+                <text x="908" y="307">Elasticsearch</text>
+                <text x="1044" y="307">Kibana</text>
+                <text x="591.5" y="438">OpenCode</text>
+                <text x="591.5" y="456" class="case-diagram__label">tools run here</text>
+                <text x="717" y="438">Ollama /v1</text>
+                <text x="717" y="456" class="case-diagram__label">OpenAI API</text>
+                <text x="847.5" y="438">llama.cpp</text>
+                <text x="847.5" y="456" class="case-diagram__label">CUDA runner</text>
+                <text x="999" y="438">RTX 5070 Ti</text>
+                <text x="999" y="456" class="case-diagram__label">+ CPU/RAM offload</text>
               </g>
               <g class="case-diagram__label">
+                <text x="578" y="100">Isolated VM · 2 vCPU · 6 GB · agent tools run here</text>
                 <text x="206" y="80">Orca app</text>
                 <text x="206" y="192">Orca remote</text>
-                <text x="452" y="123">management</text>
-                <text x="494" y="242">mirrored</text>
-                <text x="562" y="192">Host reserve 6 GB · 10 vCPU / 32 GB allocated</text>
-                <text x="681" y="290" text-anchor="middle">events</text>
-                <text x="829" y="290" text-anchor="middle">forward</text>
-                <text x="986" y="290" text-anchor="middle">index</text>
-                <text x="478" y="482" text-anchor="end">Orca remote</text>
-                <text x="478" y="496" text-anchor="end">tailnet /v1 access</text>
-                <text x="124" y="360">dispatch</text>
-                <text x="124" y="400">dispatch</text>
-                <text x="124" y="440">dispatch</text>
-                <text x="124" y="526">dispatch to OpenCode</text>
-                <text x="654" y="580" text-anchor="middle">API call</text>
-                <text x="781" y="580" text-anchor="middle">runner</text>
-                <text x="914" y="580" text-anchor="middle">offload</text>
+                <text x="452" y="123">dispatch</text>
+                <text x="452" y="36">API calls</text>
+                <text x="496" y="294">mirrored</text>
+                <text x="562" y="248">Host reserve 6 GB · 10 vCPU / 32 GB allocated</text>
+                <text x="681" y="342" text-anchor="middle">events</text>
+                <text x="829" y="342" text-anchor="middle">forward</text>
+                <text x="986" y="342" text-anchor="middle">index</text>
+                <text x="478" y="412" text-anchor="end">Orca remote</text>
+                <text x="478" y="426" text-anchor="end">tailnet /v1 access</text>
+                <text x="654" y="490" text-anchor="middle">API call</text>
+                <text x="781" y="490" text-anchor="middle">runner</text>
+                <text x="914" y="490" text-anchor="middle">offload</text>
               </g>
             </g>
           </svg>
         </div>
-        <figcaption>Laptop and phone reach the inference workstation and the always-on server over Tailscale. Orca dispatches four agents, and Suricata watches the whole LAN.</figcaption>
+        <figcaption>Laptop and phone reach both machines over Tailscale. Claude, Codex, and Antigravity run inside the server’s agent sandbox and call their providers from there. OpenCode runs on the workstation and uses the local GPU path. Suricata watches the whole LAN.</figcaption>
       </figure>
 
       <h3 class="case-subhead case-topology-h">Connections</h3>
       <ol class="case-topology">
-        <li>Orca dispatches to Claude, Codex, Antigravity, and OpenCode. Claude, Codex, and Antigravity use official CLIs to call their cloud provider APIs.</li>
-        <li>On the inference workstation, OpenCode calls Ollama’s OpenAI-compatible <code>/v1</code> endpoint. Ollama invokes the bundled llama.cpp CUDA runner, which uses the RTX 5070 Ti with CPU/RAM offload.</li>
-        <li>Orca runs on the laptop, which drives the inference workstation through Orca remote over Tailscale. The Android phone supervises Claude, Codex, and Antigravity sessions in Orca’s mobile app.</li>
+        <li>Orca on the laptop dispatches Claude, Codex, and Antigravity into the agent sandbox on the always-on server, where their tools and shell commands run. From there, they call their cloud provider APIs through official CLIs.</li>
+        <li>Through Orca remote, OpenCode runs on the inference workstation and executes its tools there. It calls Ollama’s OpenAI-compatible <code>/v1</code> endpoint. Ollama invokes the bundled llama.cpp CUDA runner, which uses the RTX 5070 Ti with CPU/RAM offload.</li>
+        <li>The laptop reaches the sandbox and the inference workstation over Tailscale. The Android phone supervises Claude, Codex, and Antigravity sessions in Orca’s mobile app.</li>
         <li>Tailscale access rules control which devices reach the inference workstation, including its <code>/v1</code> endpoint, and the always-on server. The benchmarks ran on loopback-only servers.</li>
-        <li>The always-on Proxmox server runs four environments: security monitoring, an isolated agent sandbox, Docker and K3s application infrastructure, and Samba and Restic storage and backups. Suricata watches the whole LAN and sends events through Fluent Bit → Elasticsearch → Kibana.</li>
+        <li>The always-on Proxmox server runs four environments: security monitoring, an isolated agent sandbox for Claude, Codex, and Antigravity, Docker and K3s application infrastructure, and Samba and Restic storage and backups. Suricata watches the whole LAN and sends events through Fluent Bit → Elasticsearch → Kibana.</li>
       </ol>
     </section>
 
