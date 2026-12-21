@@ -28,32 +28,12 @@
 
   <main id="main" tabindex="-1">
     <header class="masthead case-masthead wrap" id="top">
-      <div class="masthead__meta">
-        <span>Homelab case study</span>
-        <span>Varun Singh</span>
-      </div>
       <h1 class="masthead__name case-masthead__title">Self-Hosted AI &amp; Distributed Infrastructure Platform</h1>
       <div class="masthead__grid">
         <p class="masthead__lede">I built a local GPU inference stack for OpenCode and a human-reviewed workflow for four AI agents. Live coding sessions exposed memory and retrieval problems and drove the choice of a 64K context window.</p>
+        <p class="case-overview__copy" id="overview">I use OpenCode against a local inference endpoint on a Windows workstation. An always-on Proxmox server runs whole-LAN security monitoring, an isolated sandbox for my cloud coding agents, application infrastructure, and storage and backups. Tailscale connects my laptop and phone to both machines.</p>
       </div>
     </header>
-
-    <section class="section wrap" id="overview" aria-labelledby="overview-h">
-      <header class="section__head">
-        <h2 id="overview-h">Overview</h2>
-        <p class="section__note">Agent orchestration, local model serving, and validation under desktop workloads.</p>
-      </header>
-      <div class="case-overview">
-        <p class="case-overview__copy">I use OpenCode against a local inference endpoint on a Windows workstation. An always-on Proxmox server runs whole-LAN security monitoring, an isolated sandbox for my cloud coding agents, application infrastructure, and storage and backups. Tailscale connects my laptop and phone to both machines.</p>
-        <div>
-          <h3 class="case-subhead">Evidence legend</h3>
-          <dl class="case-evidence">
-            <div><dt><span class="badge badge--benchmarked">Benchmarked</span></dt><dd>Measured in a benchmark report.</dd></div>
-            <div><dt><span class="badge badge--documented">Documented</span></dt><dd>Recorded in the configuration or verification notes.</dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
 
     <section class="section wrap" aria-labelledby="metrics-h">
       <header class="section__head">
@@ -62,36 +42,36 @@
       <dl class="case-metrics">
         <div>
           <dt><span class="case-metric__value">4</span> AI agents</dt>
-          <dd><span class="badge badge--documented">Documented</span> <span>Orca configuration and verification notes. Claude, Codex, Antigravity, and OpenCode.</span></dd>
+          <dd>Orca configuration and verification notes. Claude, Codex, Antigravity, and OpenCode.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">35B</span> mixture-of-experts model</dt>
-          <dd><span class="badge badge--documented">Documented</span> <span>Inference setup record. Qwen3.6 35B-A3B MoE, community build via Ollama, with ≈3B active parameters.</span></dd>
+          <dd>Inference setup record. Qwen3.6 35B-A3B MoE, community build via Ollama, with ≈3B active parameters.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">64K</span> agent context</dt>
-          <dd><span class="badge badge--documented">Documented</span> <span>Nov. 28, 2026 configuration. Selected with a 2048 MiB host prompt-cache cap.</span></dd>
+          <dd>Nov. 28, 2026 configuration. Selected with a 2048 MiB host prompt-cache cap.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">≈62–77 <span class="case-metric__unit">tok/s</span></span> fast-mode decode at 64K / 2048 MiB</dt>
-          <dd><span class="badge badge--benchmarked">Benchmarked</span> <span>Cache-cap sweep at the selected setting. Long-prompt minimum was 62.41 tok/s and short-prompt median was 76.83 tok/s. A separate slow mode ran at ≈18 tok/s.</span></dd>
+          <dd>Measured in the cache-cap sweep benchmark at the selected setting. Long-prompt minimum was 62.41 tok/s and short-prompt median was 76.83 tok/s. A separate slow mode ran at ≈18 tok/s.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">128K</span> max context tested</dt>
-          <dd><span class="badge badge--benchmarked">Benchmarked</span> <span>Passed the synthetic cache-cap sweep at 2048 MiB.</span></dd>
-          <dd><span class="badge badge--documented">Documented</span> <span>Failed real OpenCode validation after losing the task at 124K.</span></dd>
+          <dd>Benchmark report: passed the synthetic cache-cap sweep at 2048 MiB.</dd>
+          <dd>Verification notes: failed real OpenCode validation after losing the task at 124K.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">105</span> measured inference requests</dt>
-          <dd><span class="badge badge--benchmarked">Benchmarked</span> <span>Pre-optimization diagnostic at 32K → 48K → 32K with an uncapped cache. All 15 model loads succeeded, but 64/105 requests ran below 50 tok/s and free RAM fell to ≈2.4 GiB against a 4 GiB target.</span></dd>
+          <dd>Pre-optimization diagnostic benchmark at 32K → 48K → 32K with an uncapped cache. All 15 model loads succeeded, but 64/105 requests ran below 50 tok/s and free RAM fell to ≈2.4 GiB against a 4 GiB target.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">20</span> model loads without CUDA crash recurrence</dt>
-          <dd><span class="badge badge--documented">Documented</span> <span>Warmup verification after <code>CUDA_MODULE_LOADING=EAGER</code>.</span></dd>
+          <dd>Warmup verification notes after <code>CUDA_MODULE_LOADING=EAGER</code>.</dd>
         </div>
         <div>
           <dt><span class="case-metric__value">20/20</span> sandbox unit tests passed</dt>
-          <dd><span class="badge badge--documented">Documented</span> <span>Python <code>unittest</code> suite for a delegated OpenCode coding task at 64K/1536 MiB and 64K/1024 MiB.</span></dd>
+          <dd>Verification notes: Python <code>unittest</code> suite for a delegated OpenCode coding task at 64K/1536 MiB and 64K/1024 MiB.</dd>
         </div>
       </dl>
     </section>
@@ -103,14 +83,12 @@
       <div class="case-pillars">
         <article>
           <h3>Agent orchestration</h3>
-          <p class="case-badges"><span class="badge badge--documented">Documented</span></p>
           <p>I use the Orca multi-agent IDE to dispatch Claude, Codex, Antigravity, and OpenCode into isolated Git worktrees, one branch per task, with human review. Claude, Codex, and Antigravity run inside the always-on server’s agent sandbox and use official CLIs that call their cloud providers. OpenCode runs on the inference workstation, next to its local model. Independent reruns passed 4/4 and 7/7. A separate 11/11 run included hand checks of CLI output.</p>
           <p>An agent’s tools and shell commands run wherever the agent itself runs, so the sandbox is where the three cloud agents execute, not just a VM beside them. OpenCode’s shell access on the workstation is limited by its own permission rules, described under Local GPU inference.</p>
           <p>Orca runs on my laptop. It dispatches into the sandbox and drives the inference workstation through Orca remote over Tailscale. From my Android phone, I supervise Claude, Codex, and Antigravity sessions in Orca’s mobile app.</p>
         </article>
         <article>
           <h3>Local GPU inference</h3>
-          <p class="case-badges"><span class="badge badge--documented">Documented</span></p>
           <p>Ollama runs Qwen3.6 35B-A3B through its bundled llama.cpp CUDA runner, with Flash Attention, an 8-bit key-value attention cache (<code>q8_0</code>), and checkpoint reuse. OpenCode calls the OpenAI-compatible <code>/v1</code> endpoint. The benchmarks ran on loopback-only servers.</p>
           <p>Tailscale access rules now control which of my devices can reach the endpoint.</p>
           <p>I run OpenCode with local models only and auto mode off. Web fetching and session sharing are disabled. OpenCode asks before accessing external directories or running shell commands outside a narrow allowlist.</p>
@@ -152,7 +130,6 @@
     <section class="section wrap" id="architecture" aria-labelledby="architecture-h">
       <header class="section__head">
         <h2 id="architecture-h">Architecture</h2>
-        <p class="section__note">How remote access, agent orchestration, local inference, and the always-on server connect.</p>
       </header>
       <figure class="case-figure">
         <p class="case-scroll-hint case-scroll-hint--diagram">Scroll horizontally to read the diagram. The same connections are listed below.</p>
@@ -164,10 +141,13 @@
               </marker>
             </defs>
 
-            <g class="case-diagram__group" fill="none" stroke="currentColor">
+            <g class="case-diagram__zone">
               <rect x="540" y="20" width="556" height="336"/>
-              <rect x="562" y="62" width="512" height="100"/>
               <rect x="516" y="380" width="580" height="122"/>
+            </g>
+            <g class="case-diagram__zone-rule" fill="none" stroke="currentColor">
+              <line x1="540" y1="20" x2="1096" y2="20"/>
+              <line x1="516" y1="380" x2="1096" y2="380"/>
             </g>
             <g class="case-diagram__node" fill="none" stroke="currentColor">
               <rect x="28" y="64" width="170" height="48"/>
@@ -175,9 +155,7 @@
               <rect x="300" y="107" width="140" height="48"/>
               <rect x="300" y="20" width="140" height="44"/>
               <rect x="300" y="282" width="140" height="40"/>
-              <rect x="578" y="112" width="150" height="38"/>
-              <rect x="746" y="112" width="150" height="38"/>
-              <rect x="914" y="112" width="144" height="38"/>
+              <rect x="562" y="64" width="512" height="92"/>
               <rect x="562" y="176" width="250" height="50"/>
               <rect x="824" y="176" width="250" height="50"/>
               <rect x="562" y="282" width="100" height="40"/>
@@ -189,11 +167,16 @@
               <rect x="793" y="418" width="109" height="50"/>
               <rect x="926" y="418" width="146" height="50"/>
             </g>
+            <g class="case-diagram__divider" fill="none" stroke="currentColor">
+              <line x1="580" y1="116" x2="1056" y2="116"/>
+              <line x1="734" y1="126" x2="734" y2="144"/>
+              <line x1="902" y1="126" x2="902" y2="144"/>
+            </g>
             <g class="case-diagram__edge" fill="none" stroke="currentColor" marker-end="url(#topology-arrow)">
               <path d="M198 88H249V122H300" marker-start="url(#topology-arrow)"/>
               <path d="M198 174H249V140H300" marker-start="url(#topology-arrow)"/>
               <path d="M440 131H562"/>
-              <path d="M562 80H510V42H440"/>
+              <path d="M562 84H510V42H440"/>
               <path d="M440 145H486V443H540"/>
               <path d="M440 302H562"/>
               <path d="M662 302H700"/>
@@ -212,7 +195,7 @@
                 <text x="540" y="402">INFERENCE WORKSTATION · LOCAL PATH</text>
               </g>
               <g class="case-diagram__name">
-                <text x="578" y="84">Agent sandbox</text>
+                <text x="580" y="88">Agent sandbox</text>
               </g>
               <g class="case-diagram__name" text-anchor="middle">
                 <text x="113" y="86">Android phone</text>
@@ -224,9 +207,9 @@
                 <text x="370" y="40">Provider APIs</text>
                 <text x="370" y="56" class="case-diagram__label">cloud models</text>
                 <text x="370" y="307">Home LAN</text>
-                <text x="653" y="136">Claude</text>
-                <text x="821" y="136">Codex</text>
-                <text x="986" y="136">Antigravity</text>
+                <text x="650" y="140">Claude</text>
+                <text x="818" y="140">Codex</text>
+                <text x="986" y="140">Antigravity</text>
                 <text x="687" y="198">Docker · K3s</text>
                 <text x="687" y="216" class="case-diagram__label">2 vCPU · 6 GB</text>
                 <text x="949" y="198">Samba · Restic</text>
@@ -245,7 +228,7 @@
                 <text x="999" y="456" class="case-diagram__label">+ CPU/RAM offload</text>
               </g>
               <g class="case-diagram__label">
-                <text x="578" y="100">Isolated VM · 2 vCPU · 6 GB · agent tools run here</text>
+                <text x="580" y="105">Isolated VM · 2 vCPU · 6 GB · agent tools run here</text>
                 <text x="206" y="80">Orca app</text>
                 <text x="206" y="192">Orca remote</text>
                 <text x="452" y="123">dispatch</text>
@@ -332,7 +315,7 @@
       <p class="case-scroll-hint case-scroll-hint--sweep">Scroll horizontally to see all benchmark columns.</p>
       <div class="case-scroll case-table-region" tabindex="0" role="region" aria-label="Scrollable cache-cap sweep results">
         <table class="case-table case-table--sweep" aria-describedby="sweep-reuse-note">
-          <caption>Cache-cap sweep results <span class="badge badge--benchmarked">Benchmarked</span></caption>
+          <caption>Cache-cap sweep results</caption>
           <thead>
             <tr>
               <th scope="col">Cap (MiB)</th><th scope="col">Context (tokens)</th><th scope="col">Short decode (tok/s)</th><th scope="col">Long decode (tok/s)</th><th scope="col">Long prompt eval (tok/s)</th><th scope="col">Cold TTFT (s)</th><th scope="col">Cache-hit TTFT (s)</th><th scope="col">After-B reuse TTFT (s)</th><th scope="col">Min free RAM (MiB)</th><th scope="col">Needles</th><th scope="col">Exact tool calls</th>
@@ -363,7 +346,7 @@
       <p class="case-scroll-hint case-scroll-hint--validation">Scroll horizontally to see all validation columns.</p>
       <div class="case-scroll case-table-region" tabindex="0" role="region" aria-label="Scrollable real-use OpenCode validation results">
         <table class="case-table case-table--validation">
-          <caption>Real-use OpenCode validation results <span class="badge badge--documented">Documented</span></caption>
+          <caption>Real-use OpenCode validation results</caption>
           <thead>
             <tr><th scope="col">Context (tokens) / cap (MiB)</th><th scope="col">Peak prompt (tokens)</th><th scope="col">Min free RAM (GB)</th><th scope="col">Recall and tests</th><th scope="col">Result</th></tr>
           </thead>
